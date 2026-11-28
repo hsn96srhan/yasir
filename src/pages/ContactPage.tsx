@@ -19,6 +19,20 @@ export const ContactPage: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  // Auto-trigger WhatsApp conversion if opened from Google Ads asset (?open=whatsapp)
+  React.useEffect(() => {
+    const hash = window.location.hash;
+    const query = hash.includes('?') ? hash.split('?')[1] : window.location.search.replace(/^\?/, '');
+    const params = new URLSearchParams(query);
+    if (params.get('open') === 'whatsapp' || params.get('action') === 'whatsapp') {
+      trackWhatsAppClick('google_ads_direct_asset');
+      const timer = setTimeout(() => {
+        window.location.href = BRAND.whatsappUrl('مرحباً مطبعة الأداء اليسير، استفسار من إعلان قوقل');
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, []);
+
   const handleCopyPhone = () => {
     navigator.clipboard.writeText(BRAND.phone);
     trackPhoneCopy('contact_page_button');
