@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Phone, MapPin, ExternalLink, ArrowUpLeft } from 'lucide-react';
 import { BRAND, SERVICES } from '../data/content';
+import { trackPhoneCall, trackWhatsAppClick, trackLocationClick } from '../utils/analytics';
 import logoImg from '../assets/logo.jpeg';
 
 export const Footer: React.FC = () => {
@@ -88,6 +89,7 @@ export const Footer: React.FC = () => {
             <div className="space-y-3 text-sm">
               <a
                 href={`tel:${BRAND.phone}`}
+                onClick={() => trackPhoneCall('footer')}
                 className="flex items-center gap-2 text-slate-300 hover:text-white transition-colors"
               >
                 <Phone className="w-4 h-4 text-blue-400 shrink-0" />
@@ -96,6 +98,7 @@ export const Footer: React.FC = () => {
 
               <a
                 href={BRAND.whatsappUrl()}
+                onClick={() => trackWhatsAppClick('footer')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 text-slate-300 hover:text-emerald-400 transition-colors"
@@ -107,6 +110,7 @@ export const Footer: React.FC = () => {
 
               <a
                 href={BRAND.mapsUrl}
+                onClick={() => trackLocationClick('footer')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-start gap-2 text-slate-300 hover:text-blue-400 transition-colors pt-2"

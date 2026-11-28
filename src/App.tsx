@@ -4,6 +4,7 @@ import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { FloatingActions } from './components/FloatingActions';
 import { QuoteModal } from './components/QuoteModal';
+import { trackPhoneCopy, pushToDataLayer } from './utils/analytics';
 
 import { HomePage } from './pages/HomePage';
 import { ServicesPage } from './pages/ServicesPage';
@@ -22,6 +23,12 @@ function ScrollToTop() {
       top: 0,
       behavior: 'smooth',
     });
+
+    // Push SPA page_view event to dataLayer
+    pushToDataLayer('page_view', {
+      page_path: pathname || '/',
+      page_title: document.title,
+    });
   }, [pathname]);
 
   return null;
@@ -30,6 +37,26 @@ function ScrollToTop() {
 export function App() {
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [selectedQuoteItem, setSelectedQuoteItem] = useState('');
+
+  // Global listener for copying phone number text
+  useEffect(() => {
+    const handleCopy = () => {
+      const selection = window.getSelection()?.toString() || '';
+      const cleaned = selection.replace(/[\s\-\(\)\+]/g, '');
+      if (
+        cleaned.includes('0566871640') ||
+        cleaned.includes('966566871640') ||
+        cleaned.includes('566871640')
+      ) {
+        trackPhoneCopy('phone_number_text_selection');
+      }
+    };
+
+    document.addEventListener('copy', handleCopy);
+    return () => {
+      document.removeEventListener('copy', handleCopy);
+    };
+  }, []);
 
   const handleOpenQuote = (item?: string) => {
     setSelectedQuoteItem(item || '');

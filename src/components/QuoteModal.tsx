@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Send, CheckCircle2 } from 'lucide-react';
 import { BRAND, SERVICES } from '../data/content';
+import { trackWhatsAppClick, trackQuoteSubmission } from '../utils/analytics';
 import logoImg from '../assets/logo.jpeg';
 
 interface QuoteModalProps {
@@ -33,6 +34,8 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    trackQuoteSubmission(service, name);
+    trackWhatsAppClick('quote_modal_form', service);
     const msg = `طلب تسعيرة جديد:\n• الاسم/الشركة: ${name}\n• رقم الجوال: ${phone}\n• الخدمة أو المنتج: ${service}\n• ملاحظات: ${notes || 'لا يوجد'}`;
     window.open(BRAND.whatsappUrl(msg), '_blank');
     setSubmitted(true);

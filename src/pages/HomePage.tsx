@@ -21,6 +21,7 @@ import {
   REVIEWS,
   FAQS,
 } from '../data/content';
+import { trackPhoneCall, trackWhatsAppClick, trackQuoteSubmission } from '../utils/analytics';
 
 interface HomePageProps {
   onOpenQuote: (item?: string) => void;
@@ -58,6 +59,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenQuote }) => {
 
   const handleInlineSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    trackQuoteSubmission(formService, formName);
+    trackWhatsAppClick('home_hero_form', formService);
     const msg = `طلب تسعيرة جديد عبر الموقع:\n• الاسم/الشركة: ${formName}\n• رقم الجوال: ${formPhone}\n• الخدمة المطلوبة: ${formService}\n• ملاحظات سريعة: ${formNotes || 'لا يوجد'}`;
     window.open(BRAND.whatsappUrl(msg), '_blank');
     setFormSuccess(true);
@@ -230,6 +233,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenQuote }) => {
                   </div>
                   <a
                     href={BRAND.whatsappUrl(`أرغب في الاستفسار عن خدمة: ${service.title}`)}
+                    onClick={() => trackWhatsAppClick('home_service_card', service.title)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-4 text-sm font-semibold text-[#2563EB] hover:text-[#1D4ED8] inline-flex items-center gap-1 group"
@@ -523,6 +527,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenQuote }) => {
                 <div className="mt-8 space-y-4 text-xs">
                   <a
                     href={`tel:${BRAND.phone}`}
+                    onClick={() => trackPhoneCall('home_bottom_cta')}
                     className="flex items-center gap-3 text-slate-300 hover:text-white transition-colors"
                   >
                     <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-blue-400 shrink-0">

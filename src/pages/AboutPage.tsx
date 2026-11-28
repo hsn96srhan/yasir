@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Printer, Cpu, ShieldCheck, Clock, Award, ArrowUpLeft } from 'lucide-react';
 import { BRAND } from '../data/content';
+import { trackPhoneCall } from '../utils/analytics';
 
 interface AboutPageProps {
   onOpenQuote: () => void;
@@ -114,6 +115,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenQuote }) => {
                 </button>
                 <a
                   href={`tel:${BRAND.phone}`}
+                  onClick={() => trackPhoneCall('about_page')}
                   className="px-6 py-3 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold transition-all"
                 >
                   اتصل بالإدارة

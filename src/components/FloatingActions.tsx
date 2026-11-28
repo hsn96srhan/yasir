@@ -1,6 +1,7 @@
 import React from 'react';
 import { MapPin } from 'lucide-react';
 import { BRAND } from '../data/content';
+import { trackWhatsAppClick, trackLocationClick } from '../utils/analytics';
 
 export const FloatingActions: React.FC = () => {
   return (
@@ -8,6 +9,7 @@ export const FloatingActions: React.FC = () => {
       {/* 1. Circular Green WhatsApp icon button */}
       <a
         href={BRAND.whatsappUrl('مرحباً مطبعة الأداء اليسير، أرغب في طلب تسعيرة')}
+        onClick={() => trackWhatsAppClick('floating_button')}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="تواصل واتساب مباشر"
@@ -31,6 +33,7 @@ export const FloatingActions: React.FC = () => {
       {/* 2. Circular Navy MapPin Location icon button */}
       <a
         href={BRAND.mapsUrl}
+        onClick={() => trackLocationClick('floating_button')}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="موقعنا على خرائط جوجل"

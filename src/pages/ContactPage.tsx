@@ -1,7 +1,14 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Phone, MapPin, Send, CheckCircle2, Clock, ExternalLink } from 'lucide-react';
+import { Phone, MapPin, Send, CheckCircle2, Clock, ExternalLink, Copy, Check } from 'lucide-react';
 import { BRAND, SERVICES } from '../data/content';
+import {
+  trackPhoneCall,
+  trackWhatsAppClick,
+  trackLocationClick,
+  trackPhoneCopy,
+  trackQuoteSubmission,
+} from '../utils/analytics';
 
 export const ContactPage: React.FC = () => {
   const [name, setName] = useState('');
@@ -10,9 +17,19 @@ export const ContactPage: React.FC = () => {
   const [city, setCity] = useState('الرياض');
   const [notes, setNotes] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyPhone = () => {
+    navigator.clipboard.writeText(BRAND.phone);
+    trackPhoneCopy('contact_page_button');
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    trackQuoteSubmission(service, name);
+    trackWhatsAppClick('contact_page_form', service);
     const msg = `طلب استفسار وتسعيرة من صفحة التواصل:\n• الاسم: ${name}\n• الجوال: ${phone}\n• المدينة: ${city}\n• الخدمة: ${service}\n• الملاحظات: ${notes || 'لا يوجد'}`;
     window.open(BRAND.whatsappUrl(msg), '_blank');
     setSubmitted(true);
@@ -46,26 +63,48 @@ export const ContactPage: React.FC = () => {
             <div className="lg:col-span-5 space-y-6">
               {/* Phone Card */}
               <div className="p-6 rounded-2xl border border-slate-200 bg-white shadow-xs">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center">
-                    <Phone className="w-5 h-5" />
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center">
+                      <Phone className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <span className="text-xs text-slate-500 block">الهاتف الموحد والواتساب</span>
+                      <h3 className="text-lg font-bold text-[#0A1128] font-mono" dir="ltr">
+                        {BRAND.phone}
+                      </h3>
+                    </div>
                   </div>
-                  <div>
-                    <span className="text-xs text-slate-500 block">الهاتف الموحد والواتساب</span>
-                    <h3 className="text-lg font-bold text-[#0A1128] font-mono" dir="ltr">
-                      {BRAND.phone}
-                    </h3>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyPhone}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:text-blue-600 hover:border-blue-300 transition-colors"
+                    title="نسخ رقم الجوال"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        <span className="text-emerald-600 font-bold">تم النسخ</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>نسخ الرقم</span>
+                      </>
+                    )}
+                  </button>
                 </div>
                 <div className="flex gap-2 mt-4 pt-4 border-t border-slate-100">
                   <a
                     href={`tel:${BRAND.phone}`}
+                    onClick={() => trackPhoneCall('contact_page')}
                     className="flex-1 text-center py-2 rounded-lg bg-[#0A1128] text-white text-xs font-bold hover:bg-slate-800 transition-colors"
                   >
                     اتصال هاتفي
                   </a>
                   <a
                     href={BRAND.whatsappUrl()}
+                    onClick={() => trackWhatsAppClick('contact_page')}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex-1 text-center py-2 rounded-lg bg-[#25D366] text-white text-xs font-bold hover:bg-[#20ba59] transition-colors"
@@ -94,6 +133,7 @@ export const ContactPage: React.FC = () => {
                 <div className="mt-4 pt-4 border-t border-slate-100">
                   <a
                     href={BRAND.mapsUrl}
+                    onClick={() => trackLocationClick('contact_page')}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-slate-300 text-slate-800 text-xs font-bold hover:bg-slate-50 transition-colors"
